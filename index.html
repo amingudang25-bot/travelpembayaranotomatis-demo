@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nusantara Travel — Demo Booking & Pembayaran Otomatis</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom animations & print styling */
+        @keyframes scaleIn {
+            0% { transform: scale(0.85); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        @keyframes checkPop {
+            0% { transform: scale(0); opacity: 0; }
+            60% { transform: scale(1.15); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-scale-in { animation: scaleIn 0.25s ease-out forwards; }
+        .animate-check-pop { animation: checkPop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+        
+        /* Hide scrollbar inside modal nicely */
+        .modal-scroll::-webkit-scrollbar { width: 6px; }
+        .modal-scroll::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 9999px; }
+        .modal-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+
+        @media print {
+            body * { visibility: hidden; }
+            #printReceiptArea, #printReceiptArea * { visibility: visible; }
+            #printReceiptArea {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                padding: 24px;
+                background: white;
+            }
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body class="bg-white text-slate-800 antialiased selection:bg-blue-100 selection:text-blue-700">
+
+    <!-- Top Demo Banner -->
+    <div class="bg-blue-600 text-white text-xs sm:text-sm py-2 px-4 text-center font-medium">
+        <span class="inline-flex items-center gap-1.5">
+            <i class="fa-solid fa-flask"></i>
+            <span>Mode Demo / Simulasi Pembayaran (Sandbox) — Tidak ada transaksi uang sungguhan.</span>
+        </span>
+    </div>
+
+    <!-- Navigation Bar -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-100 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo -->
+                <a href="#beranda" class="flex items-center gap-2.5 group">
+                    <div class="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-md shadow-blue-200 group-hover:bg-blue-700 transition">
+                        <i class="fa-solid fa-compass text-lg"></i>
+                    </div>
+                    <div class="leading-tight">
+                        <span class="font-extrabold text-lg text-slate-900 tracking-tight">Nusantara<span class="text-blue-600">Travel</span></span>
+                        <span class="block text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Tour & Booking</span>
+                    </div>
+                </a>
+
+                <!-- Desktop Menu -->
+                <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-600">
+                    <a href="#beranda" class="hover:text-blue-600 transition">Beranda</a>
+                    <a href="#paket" class="hover:text-blue-600 transition">Paket Wisata</a>
+                    <a href="#cara-pesan" class="hover:text-blue-600 transition">Cara Pesan</a>
+                    <a href="#testimoni" class="hover:text-blue-600 transition">Testimoni</a>
+                    <a href="#paket" class="px-5 py-2.5 rounded-xl bg-blue-600 text-white font-semibold hover:bg-blue-700 shadow-sm shadow-blue-200 transition">
+                        Pesan Sekarang
+                    </a>
+                </nav>
+
+                <!-- Mobile Hamburger -->
+                <button id="mobileMenuBtn" aria-label="Buka Menu" class="md:hidden p-2.5 rounded-xl text-slate-600 hover:bg-slate-100 transition">
+                    <i class="fa-solid fa-bars text-xl" id="mobileMenuIcon"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown Menu -->
+        <div id="mobileMenu" class="hidden md:hidden bg-white border-t border-slate-100 px-4 pt-2 pb-5 space-y-2 shadow-lg">
+            <a href="#beranda" class="mobile-link block px-4 py-3 rounded-xl text-slate-700 font-medium hover:bg-blue-50 hover:text-blue-600 transition">Beranda</a>
+            <a href="#paket" class="mobile-link block px-4 py-3 rounded-xl text-slate-700 font-medium hover:bg-blue-50 hover:text-blue-600 transition">Paket Wisata</a>
+            <a href="#cara-pesan" class="mobile-link block px-4 py-3 rounded-xl text-slate-700 font-medium hover:bg-blue-50 hover:text-blue-600 transition">Cara Pesan</a>
+            <a href="#testimoni" class="mobile-link block px-4 py-3 rounded-xl text-slate-700 font-medium hover:bg-blue-50 hover:text-blue-600 transition">Testimoni</a>
+            <a href="#paket" class="mobile-link block text-center mt-2 px-4 py-3 rounded-xl bg-blue-600 text-white font-semibold hover:bg-blue-700 transition">
+                Lihat Paket Wisata
+            </a>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="beranda" class="relative overflow-hidden bg-gradient-to-b from-sky-50/70 via-white to-white pt-12 pb-16 sm:pt-20 sm:pb-24">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid lg:grid-cols-2 gap-10 lg:gap-14 items-center">
+                <!-- Left Copy -->
+                <div class="space-y-6 text-center lg:text-left">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-100 text-blue-700 text-xs font-semibold">
+                        <i class="fa-solid fa-bolt text-amber-500"></i>
+                        <span>Booking Online + Konfirmasi Pembayaran Otomatis</span>
+                    </div>
+                    <h1 class="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight leading-[1.15]">
+                        Liburan Nyaman ke Seluruh <span class="text-blue-600">Nusantara</span> Tanpa Ribet
+                    </h1>
+                    <p class="text-base sm:text-lg text-slate-600 max-w-xl mx-auto lg:mx-0 leading-relaxed">
+                        Pilih paket wisata favoritmu, atur jadwal &amp; jumlah peserta, lalu bayar instan dengan <strong>QRIS, Virtual Account, atau E-Wallet</strong>. Status lunas langsung terverifikasi otomatis.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-3 justify-center lg:justify-start pt-2">
+                        <a href="#paket" class="px-7 py-3.5 rounded-xl bg-blue-600 text-white font-semibold shadow-lg shadow-blue-200 hover:bg-blue-700 hover:-translate-y-0.5 transition flex items-center justify-center gap-2">
+                            <span>Lihat Paket Wisata</span>
+                            <i class="fa-solid fa-arrow-right text-sm"></i>
+                        </a>
+                        <a href="#cara-pesan" class="px-7 py-3.5 rounded-xl bg-white border border-slate-200 text-slate-700 font-semibold hover:bg-slate-50 transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-circle-play text-blue-600"></i>
+                            <span>Cara Pesan</span>
+                        </a>
+                    </div>
+                    <!-- Trust Badges -->
+                    <div class="pt-4 flex flex-wrap items-center justify-center lg:justify-start gap-6 text-xs text-slate-500 font-medium">
+                        <span class="flex items-center gap-1.5"><i class="fa-solid fa-shield-halved text-emerald-500 text-sm"></i> Pembayaran Terverifikasi</span>
+                        <span class="flex items-center gap-1.5"><i class="fa-solid fa-clock text-blue-500 text-sm"></i> Bisa DP 30% atau Lunas</span>
+                        <span class="flex items-center gap-1.5"><i class="fa-solid fa-headset text-sky-500 text-sm"></i> Support WA 24/7</span>
+                    </div>
+                </div>
+
+                <!-- Right Image Card -->
+                <div class="relative mx-auto w-full max-w-lg lg:max-w-none">
+                    <div class="relative rounded-3xl overflow-hidden shadow-2xl shadow-slate-200 border border-slate-100 aspect-[4/3]">
+                        <img src="https://images.unsplash.com/photo-1518548419970-58e3b4079ab2?auto=format&fit=crop&w=1000&q=80"
+                             onerror="this.src='https://placehold.co/800x600/0284c7/ffffff?text=Nusantara+Travel'"
+                             alt="Pemandangan Wisata Bali & Nusantara"
+                             class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-900/60 via-transparent to-transparent"></div>
+                        <div class="absolute bottom-5 left-5 right-5 flex items-end justify-between text-white">
+                            <div>
+                                <span class="text-xs font-medium bg-emerald-500 px-2.5 py-1 rounded-full">Terpopuler</span>
+                                <p class="font-bold text-lg sm:text-xl mt-2">Explore Labuan Bajo &amp; Bali</p>
+                            </div>
+                            <div class="text-right hidden sm:block">
+                                <p class="text-xs text-slate-200">Mulai dari</p>
+                                <p class="font-extrabold text-xl">Rp 650rb</p>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Floating Status Pill -->
+                    <div class="hidden sm:flex items-center gap-3 absolute -bottom-5 -left-6 bg-white p-3.5 rounded-2xl shadow-xl border border-slate-100">
+                        <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center">
+                            <i class="fa-solid fa-check text-lg"></i>
+                        </div>
+                        <div class="text-xs">
+                            <p class="font-bold text-slate-800">Pembayaran Instan</p>
+                            <p class="text-slate-500">QRIS • VA Bank • E-Wallet</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Katalog Paket Wisata -->
+    <section id="paket" class="py-16 sm:py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-12">
+                <span class="text-xs font-bold uppercase tracking-wider text-blue-600 bg-blue-50 px-3 py-1 rounded-full">Pilihan Terbaik</span>
+                <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-3">Katalog Paket Wisata</h2>
+                <p class="text-slate-600 mt-3 text-sm sm:text-base">
+                    Klik <strong>"Booking &amp; Bayar"</strong> pada salah satu paket di bawah untuk mencoba simulasi alur pemesanan dan pembayaran otomatis ala Midtrans / Xendit.
+                </p>
+            </div>
+
+            <!-- Grid Kartu Paket (Di-render via JS) -->
+            <div id="packagesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+        </div>
+    </section>
+
+    <!-- Cara Pesan Section -->
+    <section id="cara-pesan" class="py-16 sm:py-20 bg-slate-50 border-y border-slate-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-12">
+                <span class="text-xs font-bold uppercase tracking-wider text-blue-600 bg-blue-100/70 px-3 py-1 rounded-full">Mudah &amp; Cepat</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-3">3 Langkah Booking &amp; Bayar Otomatis</h2>
+                <p class="text-slate-600 mt-2 text-sm sm:text-base">Tanpa perlu kirim bukti transfer manual, sistem langsung mengonfirmasi pesananmu.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Step 1 -->
+                <div class="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm hover:shadow-md transition">
+                    <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center font-extrabold text-xl mb-4">
+                        <i class="fa-solid fa-map-location-dot"></i>
+                    </div>
+                    <h3 class="font-bold text-lg text-slate-900">1. Pilih Paket &amp; Jadwal</h3>
+                    <p class="text-slate-600 text-sm mt-2 leading-relaxed">
+                        Tentukan paket wisata, tanggal keberangkatan, jumlah peserta, serta pilihan bayar <strong>Lunas 100%</strong> atau <strong>DP 30%</strong>.
+                    </p>
+                </div>
+                <!-- Step 2 -->
+                <div class="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm hover:shadow-md transition">
+                    <div class="w-12 h-12 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center font-extrabold text-xl mb-4">
+                        <i class="fa-solid fa-qrcode"></i>
+                    </div>
+                    <h3 class="font-bold text-lg text-slate-900">2. Bayar via QRIS / VA</h3>
+                    <p class="text-slate-600 text-sm mt-2 leading-relaxed">
+                        Sistem otomatis membuat nomor invoice &amp; kode pembayaran untuk QRIS, Virtual Account (BCA/Mandiri/BNI/BRI), atau E-Wallet.
+                    </p>
+                </div>
+                <!-- Step 3 -->
+                <div class="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm hover:shadow-md transition">
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-extrabold text-xl mb-4">
+                        <i class="fa-solid fa-ticket"></i>
+                    </div>
+                    <h3 class="font-bold text-lg text-slate-900">3. E-Ticket &amp; Konfirmasi Instan</h3>
+                    <p class="text-slate-600 text-sm mt-2 leading-relaxed">
+                        Begitu pembayaran terdeteksi sukses, bukti invoice langsung terbit dan bisa langsung diteruskan ke WhatsApp admin.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Security Badge Bar -->
+            <div class="mt-10 bg-white rounded-2xl p-5 border border-slate-200/80 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-3 text-center sm:text-left">
+                    <div class="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-lock"></i>
+                    </div>
+                    <div>
+                        <p class="font-bold text-sm text-slate-900">Didukung oleh Simulasi Xendit / Midtrans</p>
+                        <p class="text-xs text-slate-500">Enkripsi aman &amp; verifikasi status bayar otomatis (real-time webhook).</p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center justify-center gap-2 text-xs font-bold text-slate-600">
+                    <span class="px-3 py-1.5 rounded-lg bg-slate-100">QRIS</span>
+                    <span class="px-3 py-1.5 rounded-lg bg-slate-100">BCA VA</span>
+                    <span class="px-3 py-1.5 rounded-lg bg-slate-100">Mandiri</span>
+                    <span class="px-3 py-1.5 rounded-lg bg-slate-100">BNI / BRI</span>
+                    <span class="px-3 py-1.5 rounded-lg bg-slate-100">GoPay / OVO / DANA</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimoni Section -->
+    <section id="testimoni" class="py-16 sm:py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-12">
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full">Ulasan Pelanggan</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-3">Apa Kata Mereka?</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-slate-50/70 rounded-2xl p-6 border border-slate-100">
+                    <div class="flex text-amber-400 text-sm mb-3 gap-0.5">
+                        <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                    </div>
+                    <p class="text-slate-700 text-sm leading-relaxed">"Booking Open Trip Labuan Bajo gampang banget! Habis scan QRIS langsung keluar invoice lunas tanpa nunggu admin balas chat."</p>
+                    <div class="mt-4 flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center text-sm">RP</div>
+                        <div>
+                            <p class="font-semibold text-sm text-slate-900">Rina Permata</p>
+                            <p class="text-xs text-slate-500">Jakarta Selatan</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50/70 rounded-2xl p-6 border border-slate-100">
+                    <div class="flex text-amber-400 text-sm mb-3 gap-0.5">
+                        <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                    </div>
+                    <p class="text-slate-700 text-sm leading-relaxed">"Fitur DP 30% sangat membantu buat trip rombongan kantor. Bayar pakai VA BCA langsung terkonfirmasi rapi di WhatsApp."</p>
+                    <div class="mt-4 flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-full bg-emerald-600 text-white font-bold flex items-center justify-center text-sm">BS</div>
+                        <div>
+                            <p class="font-semibold text-sm text-slate-900">Budi Santoso</p>
+                            <p class="text-xs text-slate-500">Surabaya</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50/70 rounded-2xl p-6 border border-slate-100">
+                    <div class="flex text-amber-400 text-sm mb-3 gap-0.5">
+                        <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i>
+                    </div>
+                    <p class="text-slate-700 text-sm leading-relaxed">"Tampilan webnya bersih, cepat dibuka dari HP, dan drivernya ramah waktu sewa mobil Jakarta-Bandung kemarin."</p>
+                    <div class="mt-4 flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-full bg-sky-600 text-white font-bold flex items-center justify-center text-sm">DN</div>
+                        <div>
+                            <p class="font-semibold text-sm text-slate-900">Dina Nurhaliza</p>
+                            <p class="text-xs text-slate-500">Bandung</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-300 py-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm">
+            <div class="text-center sm:text-left">
+                <p class="font-bold text-white text-base">Nusantara<span class="text-sky-400">Travel</span></p>
+                <p class="text-xs text-slate-400 mt-1">Mode Demo / Simulasi Pembayaran (Sandbox) — Siap dihubungkan ke Xendit / Midtrans.</p>
+            </div>
+            <p class="text-xs text-slate-400">&copy; 2026 Nusantara Travel. Seluruh hak cipta dilindungi.</p>
+        </div>
+    </footer>
+
+    <!-- Floating WhatsApp Button -->
+    <a href="https://wa.me/6281234567890?text=Halo%20Nusantara%20Travel%2C%20saya%20ingin%20tanya%20paket%20wisata."
+       target="_blank" rel="noopener noreferrer"
+       aria-label="Chat WhatsApp"
+       class="fixed bottom-5 right-5 z-30 w-14 h-14 rounded-full bg-emerald-500 text-white shadow-xl shadow-emerald-200 hover:bg-emerald-600 hover:scale-105 transition flex items-center justify-center">
+        <i class="fa-brands fa-whatsapp text-3xl"></i>
+    </a>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-[100] hidden bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-xl flex items-center gap-2">
+        <i class="fa-solid fa-circle-check text-emerald-400"></i>
+        <span id="toastMessage">Berhasil disalin!</span>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL BOOKING & SIMULASI PAYMENT GATEWAY                  -->
+    <!-- ========================================================= -->
+    <div id="bookingModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-3 sm:p-4">
+        <div class="bg-white rounded-3xl w-full max-w-lg max-h-[92vh] flex flex-col shadow-2xl overflow-hidden animate-scale-in">
+            
+            <!-- Modal Header -->
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/80 shrink-0 no-print">
+                <div>
+                    <p id="modalStepLabel" class="text-[11px] font-bold uppercase tracking-wider text-blue-600">Langkah 1 dari 2 • Data Pemesan</p>
+                    <h3 id="modalTitle" class="font-bold text-slate-900 text-base sm:text-lg leading-tight">Booking Paket Wisata</h3>
+                </div>
+                <button onclick="closeBookingModal()" aria-label="Tutup" class="w-9 h-9 rounded-full hover:bg-slate-200/70 text-slate-500 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body (Scrollable) -->
+            <div class="p-5 overflow-y-auto modal-scroll flex-1">
+
+                <!-- STEP 1: FORM DATA PEMESAN -->
+                <form id="step1Form" class="space-y-4">
+                    <!-- Selected Package Summary -->
+                    <div class="flex items-center gap-3 p-3 rounded-2xl bg-sky-50 border border-sky-100">
+                        <img id="summaryImg" src="" alt="" class="w-16 h-16 rounded-xl object-cover shrink-0">
+                        <div class="min-w-0">
+                            <p id="summaryPkgName" class="font-bold text-sm text-slate-900 truncate"></p>
+                            <p id="summaryPkgDuration" class="text-xs text-slate-500"></p>
+                            <p id="summaryPkgPrice" class="text-sm font-extrabold text-blue-600 mt-0.5"></p>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap *</label>
+                        <input type="text" id="custName" required placeholder="Contoh: Andi Wijaya"
+                               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">No. WhatsApp *</label>
+                            <input type="tel" id="custPhone" required placeholder="081234567890"
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Email *</label>
+                            <input type="email" id="custEmail" required placeholder="email@contoh.com"
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Keberangkatan *</label>
+                            <input type="date" id="tripDate" required
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Jumlah Peserta</label>
+                            <div class="flex items-center border border-slate-200 rounded-xl overflow-hidden">
+                                <button type="button" onclick="changeQty(-1)" class="w-10 py-2.5 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold transition">-</button>
+                                <input type="number" id="tripQty" value="1" min="1" max="50" readonly class="w-full text-center text-sm font-bold text-slate-800 focus:outline-none">
+                                <button type="button" onclick="changeQty(1)" class="w-10 py-2.5 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold transition">+</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Skema Pembayaran -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-2">Pilihan Skema Pembayaran</label>
+                        <div class="grid grid-cols-2 gap-3">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="payScheme" value="full" checked class="peer sr-only" onchange="updateTotalCalculation()">
+                                <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-blue-600 peer-checked:bg-blue-50 transition text-center">
+                                    <p class="font-bold text-sm text-slate-900">Lunas 100%</p>
+                                    <p class="text-[11px] text-slate-500">Bebas ribet</p>
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="payScheme" value="dp" class="peer sr-only" onchange="updateTotalCalculation()">
+                                <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-blue-600 peer-checked:bg-blue-50 transition text-center">
+                                    <p class="font-bold text-sm text-slate-900">DP 30%</p>
+                                    <p class="text-[11px] text-slate-500">Amankan kursi dulu</p>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Real-time Total Box -->
+                    <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-1.5">
+                        <div class="flex justify-between text-xs text-slate-500">
+                            <span>Subtotal (<span id="calcQty">1</span> peserta)</span>
+                            <span id="calcSubtotal">Rp 0</span>
+                        </div>
+                        <div id="dpRow" class="hidden flex justify-between text-xs text-amber-700 font-medium">
+                            <span>Skema DP (30% dari total)</span>
+                            <span id="calcRemaining">Sisa: Rp 0</span>
+                        </div>
+                        <div class="pt-2 mt-1 border-t border-slate-200 flex justify-between items-center">
+                            <span class="font-bold text-sm text-slate-800">Total Tagihan Sekarang</span>
+                            <span id="calcTotalDue" class="font-extrabold text-xl text-blue-600">Rp 0</span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full py-3.5 rounded-xl bg-blue-600 text-white font-bold text-sm shadow-lg shadow-blue-200 hover:bg-blue-700 transition flex items-center justify-center gap-2">
+                        <span>Lanjut ke Pembayaran</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </form>
+
+                <!-- STEP 2: PAYMENT GATEWAY ALA MIDTRANS / XENDIT -->
+                <div id="step2Payment" class="hidden space-y-4">
+                    <!-- Top Invoice Header -->
+                    <div class="bg-gradient-to-r from-blue-600 to-sky-600 text-white rounded-2xl p-4 shadow-md">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <p class="text-[11px] text-blue-100 uppercase tracking-wider font-semibold">Total Pembayaran</p>
+                                <p id="payAmountDisplay" class="text-2xl font-extrabold mt-0.5">Rp 0</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-[11px] text-blue-100">Batas Waktu Bayar</p>
+                                <p id="countdownTimer" class="font-mono font-bold text-sm bg-white/20 px-2.5 py-1 rounded-lg mt-0.5">01:59:59</p>
+                            </div>
+                        </div>
+                        <div class="mt-3 pt-2.5 border-t border-white/20 flex items-center justify-between text-xs">
+                            <span class="text-blue-100">Invoice: <strong id="invoiceIdDisplay" class="text-white font-mono">INV-TRV-20260001</strong></span>
+                            <span id="paySchemeBadge" class="bg-white/20 px-2 py-0.5 rounded-full font-semibold text-[11px]">Lunas 100%</span>
+                        </div>
+                    </div>
+
+                    <!-- Payment Method Tabs -->
+                    <div>
+                        <p class="text-xs font-bold text-slate-600 mb-2">Pilih Metode Pembayaran</p>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button type="button" onclick="selectPayTab('qris')" id="tabBtn-qris" class="pay-tab-btn py-2.5 px-2 rounded-xl border-2 border-blue-600 bg-blue-50 text-blue-700 font-bold text-xs flex flex-col items-center gap-1 transition">
+                                <i class="fa-solid fa-qrcode text-base"></i>
+                                <span>QRIS</span>
+                            </button>
+                            <button type="button" onclick="selectPayTab('va')" id="tabBtn-va" class="pay-tab-btn py-2.5 px-2 rounded-xl border-2 border-slate-200 bg-white text-slate-600 font-bold text-xs flex flex-col items-center gap-1 hover:border-slate-300 transition">
+                                <i class="fa-solid fa-building-columns text-base"></i>
+                                <span>Virtual Account</span>
+                            </button>
+                            <button type="button" onclick="selectPayTab('ewallet')" id="tabBtn-ewallet" class="pay-tab-btn py-2.5 px-2 rounded-xl border-2 border-slate-200 bg-white text-slate-600 font-bold text-xs flex flex-col items-center gap-1 hover:border-slate-300 transition">
+                                <i class="fa-solid fa-wallet text-base"></i>
+                                <span>E-Wallet</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Tab Content: QRIS -->
+                    <div id="tabContent-qris" class="bg-slate-50 rounded-2xl p-4 border border-slate-200 text-center space-y-3">
+                        <div class="flex items-center justify-center gap-2 text-xs font-bold text-slate-700">
+                            <span class="px-2 py-0.5 bg-red-600 text-white rounded">QRIS</span>
+                            <span>Scan dengan semua aplikasi Bank / E-Wallet</span>
+                        </div>
+                        <div class="bg-white p-3 rounded-2xl inline-block border border-slate-200 shadow-sm">
+                            <!-- Simulated crisp QR Code via API -->
+                            <img id="qrisImage" src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=SIMULASI-QRIS-NUSANTARA-TRAVEL"
+                                 onerror="this.src='https://placehold.co/200x200/0f172a/ffffff?text=QRIS+SIMULASI'"
+                                 alt="QRIS Simulasi" class="w-40 h-40 mx-auto rounded-lg">
+                        </div>
+                        <p class="text-[11px] text-slate-500">NMID: ID1020260008899 (Simulasi Sandbox)</p>
+                        <div class="flex justify-center gap-2">
+                            <button type="button" onclick="copyText('ID1020260008899', 'Kode NMID QRIS berhasil disalin')" class="px-3.5 py-2 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition flex items-center gap-1.5">
+                                <i class="fa-regular fa-copy"></i> Salin Kode
+                            </button>
+                            <button type="button" onclick="showToast('Simulasi: Gambar QRIS siap disimpan')" class="px-3.5 py-2 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-download"></i> Download QR
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Tab Content: Virtual Account -->
+                    <div id="tabContent-va" class="hidden space-y-2.5">
+                        <!-- BCA -->
+                        <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-3">
+                            <div>
+                                <p class="font-bold text-sm text-blue-800">BCA Virtual Account</p>
+                                <p class="font-mono font-bold text-slate-900 text-base tracking-wide mt-0.5" id="va-bca">8801 0812 3456 7890</p>
+                            </div>
+                            <button type="button" onclick="copyText('8801081234567890', 'No. VA BCA berhasil disalin')" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-blue-600 hover:bg-blue-50 transition">Salin</button>
+                        </div>
+                        <!-- Mandiri -->
+                        <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-3">
+                            <div>
+                                <p class="font-bold text-sm text-amber-600">Mandiri Virtual Account</p>
+                                <p class="font-mono font-bold text-slate-900 text-base tracking-wide mt-0.5" id="va-mandiri">8902 0812 3456 7890</p>
+                            </div>
+                            <button type="button" onclick="copyText('8902081234567890', 'No. VA Mandiri berhasil disalin')" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-blue-600 hover:bg-blue-50 transition">Salin</button>
+                        </div>
+                        <!-- BNI -->
+                        <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-3">
+                            <div>
+                                <p class="font-bold text-sm text-orange-600">BNI Virtual Account</p>
+                                <p class="font-mono font-bold text-slate-900 text-base tracking-wide mt-0.5" id="va-bni">9881 0812 3456 7890</p>
+                            </div>
+                            <button type="button" onclick="copyText('9881081234567890', 'No. VA BNI berhasil disalin')" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-blue-600 hover:bg-blue-50 transition">Salin</button>
+                        </div>
+                        <!-- BRI -->
+                        <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-3">
+                            <div>
+                                <p class="font-bold text-sm text-sky-700">BRI Virtual Account (BRIVA)</p>
+                                <p class="font-mono font-bold text-slate-900 text-base tracking-wide mt-0.5" id="va-bri">1280 0812 3456 7890</p>
+                            </div>
+                            <button type="button" onclick="copyText('1280081234567890', 'No. VA BRI berhasil disalin')" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-blue-600 hover:bg-blue-50 transition">Salin</button>
+                        </div>
+                    </div>
+
+                    <!-- Tab Content: E-Wallet -->
+                    <div id="tabContent-ewallet" class="hidden grid grid-cols-2 gap-2.5">
+                        <button type="button" onclick="selectEwallet('GoPay')" class="ewallet-choice p-3.5 rounded-2xl border-2 border-blue-600 bg-blue-50 text-left transition">
+                            <p class="font-extrabold text-sm text-sky-600">GoPay</p>
+                            <p class="text-[11px] text-slate-500 mt-0.5">Instan via aplikasi</p>
+                        </button>
+                        <button type="button" onclick="selectEwallet('DANA')" class="ewallet-choice p-3.5 rounded-2xl border-2 border-slate-200 bg-white text-left hover:border-slate-300 transition">
+                            <p class="font-extrabold text-sm text-blue-600">DANA</p>
+                            <p class="text-[11px] text-slate-500 mt-0.5">Instan via nomor HP</p>
+                        </button>
+                        <button type="button" onclick="selectEwallet('OVO')" class="ewallet-choice p-3.5 rounded-2xl border-2 border-slate-200 bg-white text-left hover:border-slate-300 transition">
+                            <p class="font-extrabold text-sm text-purple-700">OVO</p>
+                            <p class="text-[11px] text-slate-500 mt-0.5">Push notifikasi HP</p>
+                        </button>
+                        <button type="button" onclick="selectEwallet('ShopeePay')" class="ewallet-choice p-3.5 rounded-2xl border-2 border-slate-200 bg-white text-left hover:border-slate-300 transition">
+                            <p class="font-extrabold text-sm text-orange-600">ShopeePay</p>
+                            <p class="text-[11px] text-slate-500 mt-0.5">Instan via aplikasi</p>
+                        </button>
+                    </div>
+
+                    <!-- Demo Action Button -->
+                    <div class="pt-2 space-y-2">
+                        <button type="button" onclick="simulatePaymentSuccess()" class="w-full py-3.5 rounded-xl bg-emerald-600 text-white font-bold text-sm shadow-lg shadow-emerald-200 hover:bg-emerald-700 transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-circle-check"></i>
+                            <span>Simulasikan Pembayaran Berhasil</span>
+                        </button>
+                        <button type="button" onclick="backToStep1()" class="w-full py-2.5 rounded-xl text-slate-500 text-xs font-semibold hover:bg-slate-100 transition">
+                            &larr; Ubah Data Pemesan
+                        </button>
+                    </div>
+                </div>
+
+                <!-- STEP 2.5: LOADING VERIFIKASI -->
+                <div id="stepLoading" class="hidden py-12 text-center space-y-4">
+                    <div class="w-14 h-14 border-4 border-blue-100 border-t-blue-600 rounded-full animate-spin mx-auto"></div>
+                    <div>
+                        <p class="font-bold text-slate-900 text-base">Memverifikasi Pembayaran...</p>
+                        <p class="text-xs text-slate-500 mt-1">Mohon tunggu, sistem sedang mengecek status otomatis.</p>
+                    </div>
+                </div>
+
+                <!-- STEP 3: PEMBAYARAN BERHASIL -->
+                <div id="step3Success" class="hidden space-y-5">
+                    <div id="printReceiptArea" class="text-center space-y-4">
+                        <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto animate-check-pop">
+                            <i class="fa-solid fa-check text-3xl"></i>
+                        </div>
+                        <div>
+                            <span class="inline-block px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold mb-2">LUNAS TERVERIFIKASI</span>
+                            <h4 class="text-xl font-extrabold text-slate-900">Pembayaran Berhasil!</h4>
+                            <p class="text-xs text-slate-500 mt-1">Terima kasih, pesanan wisata Anda telah dikonfirmasi otomatis.</p>
+                        </div>
+
+                        <!-- Receipt Details -->
+                        <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 text-left text-xs space-y-2">
+                            <div class="flex justify-between">
+                                <span class="text-slate-500">No. Invoice</span>
+                                <span id="resInvoice" class="font-mono font-bold text-slate-900"></span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-slate-500">Nama Pemesan</span>
+                                <span id="resName" class="font-semibold text-slate-900"></span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-slate-500">Paket Wisata</span>
+                                <span id="resPkg" class="font-semibold text-slate-900 text-right max-w-[60%]"></span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-slate-500">Jadwal &amp; Peserta</span>
+                                <span id="resDateQty" class="font-semibold text-slate-900"></span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-slate-500">Metode Bayar</span>
+                                <span id="resMethod" class="font-semibold text-slate-900"></span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-slate-500">Skema</span>
+                                <span id="resScheme" class="font-semibold text-slate-900"></span>
+                            </div>
+                            <div class="pt-2 border-t border-slate-200 flex justify-between items-center">
+                                <span class="font-bold text-slate-800">Total Dibayar</span>
+                                <span id="resAmount" class="font-extrabold text-emerald-600 text-base"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Success Actions -->
+                    <div class="space-y-2.5 no-print">
+                        <a id="waConfirmLink" href="#" target="_blank" rel="noopener noreferrer"
+                           class="w-full py-3.5 rounded-xl bg-emerald-500 text-white font-bold text-sm shadow-lg shadow-emerald-200 hover:bg-emerald-600 transition flex items-center justify-center gap-2">
+                            <i class="fa-brands fa-whatsapp text-lg"></i>
+                            <span>Konfirmasi ke WhatsApp</span>
+                        </a>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <button type="button" onclick="window.print()" class="py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 font-semibold text-xs hover:bg-slate-50 transition flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-print"></i> Cetak / Simpan Bukti
+                            </button>
+                            <button type="button" onclick="closeBookingModal()" class="py-2.5 rounded-xl bg-slate-100 text-slate-700 font-semibold text-xs hover:bg-slate-200 transition">
+                                Selesai &amp; Tutup
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // 1. Data Paket Wisata
+        const packages = [
+            {
+                id: 'bajo',
+                name: 'Open Trip Labuan Bajo 3H2M',
+                duration: '3 Hari 2 Malam',
+                rating: '4.9',
+                reviews: 128,
+                price: 2450000,
+                badge: 'Best Seller',
+                image: 'https://images.unsplash.com/photo-1516690561799-46d8f74f9abf?auto=format&fit=crop&w=800&q=80'
+            },
+            {
+                id: 'bali',
+                name: 'Private Trip Bali Nusa Penida 2H1M',
+                duration: '2 Hari 1 Malam',
+                rating: '4.9',
+                reviews: 94,
+                price: 1350000,
+                badge: 'Favorit',
+                image: 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=800&q=80'
+            },
+            {
+                id: 'jogja',
+                name: 'Wisata Jogja Istimewa 3H2M',
+                duration: '3 Hari 2 Malam',
+                rating: '4.8',
+                reviews: 215,
+                price: 950000,
+                badge: 'Hemat',
+                image: 'https://images.unsplash.com/photo-1584810359583-96fc3448beaa?auto=format&fit=crop&w=800&q=80'
+            },
+            {
+                id: 'bandung',
+                name: 'Sewa Mobil + Driver Jakarta-Bandung',
+                duration: '12 Jam / PP',
+                rating: '4.9',
+                reviews: 176,
+                price: 650000,
+                badge: 'Siap Jalan',
+                image: 'https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?auto=format&fit=crop&w=800&q=80'
+            }
+        ];
+
+        // State Global
+        let selectedPackage = null;
+        let currentInvoiceId = '';
+        let currentMethodLabel = 'QRIS';
+        let currentDueAmount = 0;
+        let timerInterval = null;
+
+        // Format Rupiah helper
+        const formatRp = (num) => {
+            return 'Rp ' + Number(num).toLocaleString('id-ID');
+        };
+
+        // Render Katalog Paket
+        const packagesGrid = document.getElementById('packagesGrid');
+        packages.forEach(pkg => {
+            const card = document.createElement('div');
+            card.className = 'group bg-white rounded-3xl border border-slate-100 shadow-sm hover:shadow-xl hover:border-blue-100 transition duration-300 overflow-hidden flex flex-col';
+            card.innerHTML = `
+                <div class="relative aspect-[4/3] overflow-hidden bg-slate-100">
+                    <img src="${pkg.image}"
+                         onerror="this.src='https://placehold.co/600x450/0284c7/ffffff?text=${encodeURIComponent(pkg.name)}'"
+                         alt="${pkg.name}"
+                         class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                    <span class="absolute top-3 left-3 bg-white/95 backdrop-blur text-blue-700 text-[11px] font-bold px-2.5 py-1 rounded-full shadow-sm">
+                        ${pkg.badge}
+                    </span>
+                </div>
+                <div class="p-5 flex-1 flex flex-col">
+                    <div class="flex items-center justify-between text-xs text-slate-500 mb-2">
+                        <span class="flex items-center gap-1"><i class="fa-regular fa-clock text-blue-500"></i> ${pkg.duration}</span>
+                        <span class="flex items-center gap-1 font-semibold text-slate-700"><i class="fa-solid fa-star text-amber-400"></i> ${pkg.rating} (${pkg.reviews})</span>
+                    </div>
+                    <h3 class="font-bold text-slate-900 text-base leading-snug mb-4">${pkg.name}</h3>
+                    <div class="mt-auto pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                        <div>
+                            <p class="text-[11px] text-slate-400 font-medium">Harga mulai</p>
+                            <p class="font-extrabold text-blue-600 text-base sm:text-lg">${formatRp(pkg.price)}</p>
+                        </div>
+                        <button onclick="openBookingModal('${pkg.id}')"
+                                class="px-4 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-700 shadow-sm shadow-blue-200 transition shrink-0">
+                            Booking &amp; Bayar
+                        </button>
+                    </div>
+                </div>
+            `;
+            packagesGrid.appendChild(card);
+        });
+
+        // Mobile Menu Logic
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+        const mobileMenuIcon = document.getElementById('mobileMenuIcon');
+        const toggleMobileMenu = (forceClose = false) => {
+            const isHidden = mobileMenu.classList.contains('hidden');
+            if (forceClose || !isHidden) {
+                mobileMenu.classList.add('hidden');
+                mobileMenuIcon.classList.replace('fa-xmark', 'fa-bars');
+            } else {
+                mobileMenu.classList.remove('hidden');
+                mobileMenuIcon.classList.replace('fa-bars', 'fa-xmark');
+            }
+        };
+        mobileMenuBtn.addEventListener('click', () => toggleMobileMenu());
+        document.querySelectorAll('.mobile-link').forEach(link => {
+            link.addEventListener('click', () => toggleMobileMenu(true));
+        });
+
+        // Toast Helper
+        let toastTimeout;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = msg;
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 2500);
+        }
+
+        // Copy to Clipboard Helper (iframe-safe)
+        function copyText(text, successMsg) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMsg || 'Berhasil disalin!');
+            } catch (e) {
+                showToast('Gagal menyalin teks.');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // Set default minimum date to today
+        const tripDateInput = document.getElementById('tripDate');
+        const todayStr = new Date().toISOString().split('T')[0];
+        tripDateInput.min = todayStr;
+        tripDateInput.value = todayStr;
+
+        // Modal Controls
+        const bookingModal = document.getElementById('bookingModal');
+        function openBookingModal(pkgId) {
+            selectedPackage = packages.find(p => p.id === pkgId);
+            if (!selectedPackage) return;
+
+            document.getElementById('summaryImg').src = selectedPackage.image;
+            document.getElementById('summaryPkgName').textContent = selectedPackage.name;
+            document.getElementById('summaryPkgDuration').textContent = selectedPackage.duration;
+            document.getElementById('summaryPkgPrice').textContent = formatRp(selectedPackage.price) + ' / orang';
+            document.getElementById('tripQty').value = 1;
+
+            // Reset views to step 1
+            showModalStep(1);
+            updateTotalCalculation();
+
+            bookingModal.classList.remove('hidden');
+            bookingModal.classList.add('flex');
+            document.body.classList.add('overflow-hidden');
+        }
+
+        function closeBookingModal() {
+            bookingModal.classList.add('hidden');
+            bookingModal.classList.remove('flex');
+            document.body.classList.remove('overflow-hidden');
+            if (timerInterval) clearInterval(timerInterval);
+        }
+
+        function showModalStep(step) {
+            document.getElementById('step1Form').classList.toggle('hidden', step !== 1);
+            document.getElementById('step2Payment').classList.toggle('hidden', step !== 2);
+            document.getElementById('stepLoading').classList.toggle('hidden', step !== 'loading');
+            document.getElementById('step3Success').classList.toggle('hidden', step !== 3);
+
+            const stepLabel = document.getElementById('modalStepLabel');
+            const title = document.getElementById('modalTitle');
+            if (step === 1) {
+                stepLabel.textContent = 'Langkah 1 dari 2 • Data Pemesan';
+                title.textContent = 'Booking Paket Wisata';
+            } else if (step === 2) {
+                stepLabel.textContent = 'Langkah 2 dari 2 • Simulasi Payment Gateway';
+                title.textContent = 'Pilih Metode Pembayaran';
+            } else if (step === 'loading') {
+                stepLabel.textContent = 'Memproses Transaksi';
+                title.textContent = 'Verifikasi Otomatis';
+            } else if (step === 3) {
+                stepLabel.textContent = 'Transaksi Selesai • Sandbox';
+                title.textContent = 'Bukti Pembayaran Lunas';
+            }
+        }
+
+        function changeQty(delta) {
+            const input = document.getElementById('tripQty');
+            let val = parseInt(input.value, 10) + delta;
+            if (val < 1) val = 1;
+            if (val > 50) val = 50;
+            input.value = val;
+            updateTotalCalculation();
+        }
+
+        function updateTotalCalculation() {
+            if (!selectedPackage) return;
+            const qty = parseInt(document.getElementById('tripQty').value, 10);
+            const scheme = document.querySelector('input[name="payScheme"]:checked').value;
+            const subtotal = selectedPackage.price * qty;
+
+            document.getElementById('calcQty').textContent = qty;
+            document.getElementById('calcSubtotal').textContent = formatRp(subtotal);
+
+            const dpRow = document.getElementById('dpRow');
+            if (scheme === 'dp') {
+                const dpAmount = Math.round(subtotal * 0.3);
+                const remaining = subtotal - dpAmount;
+                currentDueAmount = dpAmount;
+                dpRow.classList.remove('hidden');
+                document.getElementById('calcRemaining').textContent = 'Sisa pelunasan: ' + formatRp(remaining);
+            } else {
+                currentDueAmount = subtotal;
+                dpRow.classList.add('hidden');
+            }
+            document.getElementById('calcTotalDue').textContent = formatRp(currentDueAmount);
+        }
+
+        // Submit Step 1 -> Go to Payment Gateway Simulation
+        document.getElementById('step1Form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const randomNum = Math.floor(1000 + Math.random() * 9000);
+            currentInvoiceId = `INV-TRV-2026${randomNum}`;
+
+            const scheme = document.querySelector('input[name="payScheme"]:checked').value;
+            document.getElementById('invoiceIdDisplay').textContent = currentInvoiceId;
+            document.getElementById('payAmountDisplay').textContent = formatRp(currentDueAmount);
+            document.getElementById('paySchemeBadge').textContent = scheme === 'dp' ? 'DP 30%' : 'Lunas 100%';
+
+            // Update QRIS data dynamically
+            document.getElementById('qrisImage').src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(currentInvoiceId + '-' + currentDueAmount)}`;
+
+            selectPayTab('qris');
+            startCountdown(7199); // 01:59:59
+            showModalStep(2);
+        });
+
+        function backToStep1() {
+            if (timerInterval) clearInterval(timerInterval);
+            showModalStep(1);
+        }
+
+        // Countdown Timer
+        function startCountdown(seconds) {
+            if (timerInterval) clearInterval(timerInterval);
+            let remaining = seconds;
+            const display = document.getElementById('countdownTimer');
+            const tick = () => {
+                const hrs = String(Math.floor(remaining / 3600)).padStart(2, '0');
+                const mins = String(Math.floor((remaining % 3600) / 60)).padStart(2, '0');
+                const secs = String(remaining % 60).padStart(2, '0');
+                display.textContent = `${hrs}:${mins}:${secs}`;
+                if (remaining > 0) remaining--;
+            };
+            tick();
+            timerInterval = setInterval(tick, 1000);
+        }
+
+        // Switch Payment Tabs
+        function selectPayTab(tab) {
+            const tabs = ['qris', 'va', 'ewallet'];
+            tabs.forEach(t => {
+                const btn = document.getElementById(`tabBtn-${t}`);
+                const content = document.getElementById(`tabContent-${t}`);
+                if (t === tab) {
+                    btn.className = 'pay-tab-btn py-2.5 px-2 rounded-xl border-2 border-blue-600 bg-blue-50 text-blue-700 font-bold text-xs flex flex-col items-center gap-1 transition';
+                    content.classList.remove('hidden');
+                } else {
+                    btn.className = 'pay-tab-btn py-2.5 px-2 rounded-xl border-2 border-slate-200 bg-white text-slate-600 font-bold text-xs flex flex-col items-center gap-1 hover:border-slate-300 transition';
+                    content.classList.add('hidden');
+                }
+            });
+
+            if (tab === 'qris') currentMethodLabel = 'QRIS';
+            if (tab === 'va') currentMethodLabel = 'Virtual Account (Bank Transfer)';
+            if (tab === 'ewallet') currentMethodLabel = 'E-Wallet (GoPay)';
+        }
+
+        function selectEwallet(name) {
+            currentMethodLabel = `E-Wallet (${name})`;
+            document.querySelectorAll('.ewallet-choice').forEach(el => {
+                if (el.textContent.includes(name)) {
+                    el.className = 'ewallet-choice p-3.5 rounded-2xl border-2 border-blue-600 bg-blue-50 text-left transition';
+                } else {
+                    el.className = 'ewallet-choice p-3.5 rounded-2xl border-2 border-slate-200 bg-white text-left hover:border-slate-300 transition';
+                }
+            });
+            showToast(`Metode ${name} dipilih`);
+        }
+
+        // Simulate Successful Payment
+        function simulatePaymentSuccess() {
+            if (timerInterval) clearInterval(timerInterval);
+            showModalStep('loading');
+
+            setTimeout(() => {
+                const name = document.getElementById('custName').value.trim();
+                const date = document.getElementById('tripDate').value;
+                const qty = document.getElementById('tripQty').value;
+                const scheme = document.querySelector('input[name="payScheme"]:checked').value;
+                const schemeText = scheme === 'dp' ? 'DP 30%' : 'Lunas 100%';
+
+                document.getElementById('resInvoice').textContent = currentInvoiceId;
+                document.getElementById('resName').textContent = name;
+                document.getElementById('resPkg').textContent = selectedPackage.name;
+                document.getElementById('resDateQty').textContent = `${date} • ${qty} org`;
+                document.getElementById('resMethod').textContent = currentMethodLabel;
+                document.getElementById('resScheme').textContent = schemeText;
+                document.getElementById('resAmount').textContent = formatRp(currentDueAmount);
+
+                // Build pre-filled WhatsApp confirmation message
+                const waText = `Halo Nusantara Travel, pembayaran saya sudah BERHASIL dikonfirmasi.%0A%0A` +
+                               `*Invoice:* ${currentInvoiceId}%0A` +
+                               `*Nama:* ${encodeURIComponent(name)}%0A` +
+                               `*Paket:* ${encodeURIComponent(selectedPackage.name)}%0A` +
+                               `*Jadwal:* ${date} (${qty} peserta)%0A` +
+                               `*Skema:* ${schemeText}%0A` +
+                               `*Total Dibayar:* ${formatRp(currentDueAmount)} (${currentMethodLabel})`;
+                document.getElementById('waConfirmLink').href = `https://wa.me/6281234567890?text=${waText}`;
+
+                showModalStep(3);
+            }, 1300);
+        }
+
+        // Close modal when clicking outside dialog
+        bookingModal.addEventListener('click', function(e) {
+            if (e.target === bookingModal) closeBookingModal();
+        });
+    </script>
+</body>
+</html>
